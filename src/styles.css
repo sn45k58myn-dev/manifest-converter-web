@@ -887,3 +887,5 @@ summary:focus-visible { outline: 3px solid #65b7da; outline-offset: 3px; }
   .privacy-badge { display: none; }
   footer { flex-direction: column; gap: 0.5rem; }
 }
+
+@media screen { .intro .section-kicker { text-transform: none; letter-spacing: 0.02em; font-weight: 650; } }
