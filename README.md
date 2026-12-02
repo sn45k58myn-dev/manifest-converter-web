@@ -76,10 +76,8 @@ Download today's CSV from the Outlook email with a subject starting `[EXTERNAL] 
 Bookmark the converter with Ctrl+D on the shared PC. The website does not read Outlook or automatically select a downloaded file. Check the date and vehicle count before printing. Verify barcode scanning and page layout on the work printer before everyday use.
 
 
-## Email links and run-date check
-
-Paste the complete **locally** link from the Bringg email into the link box and select **Load manifest from link**. The app recognises Outlook Safe Links and Mandrill wrappers locally, then attempts a credential-free request directly to the Bringg report endpoint. Links are not saved or included in the URL. No proxy is used. Bringg/Google Storage currently block browser cross-origin loading for the supplied report; the page therefore offers **Download CSV from email link**, followed by normal CSV selection. The original email link is used for the fallback download.
+## Run-date check
 
 The expected run date defaults to tomorrow using the computer's local calendar. Choose today when printing morning runs. Every parsed order must have a readable scheduled date matching the selected day before printing is enabled; missing or mixed dates keep printing paused. The check uses CSV contents, not the filename or email date. Excel download remains available for inspection when dates differ.
 
-Verification: the supplied private report link returned CSV via an HTTP request, but the browser rejected direct fetching. The fallback and date mismatch/match states were exercised in the browser. Private report links and data are excluded from the repository.
+CSV selection is the only input method. No backend or external report retrieval is used.

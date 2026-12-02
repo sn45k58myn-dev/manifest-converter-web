@@ -10,7 +10,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://eu2-api.bringg.com https://storage.googleapis.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
     />
     <meta name="theme-color" content="#16384c" />
     <title>Manifest Converter</title>
@@ -44,7 +44,7 @@
           <h2 id="page-title">Print today’s run sheets</h2>
           <p>
             Use the “[EXTERNAL] 1172 - Load Manifest from” email.
-            Paste its locally link, or choose a downloaded CSV, then print all run sheets. No Excel needed.
+            Download the CSV using the email’s locally link. Choose it below, then print all run sheets. No Excel needed.
           </p>
         </div>
         <div class="privacy-note">
@@ -74,15 +74,6 @@
             <p id="run-date-help">Defaults to tomorrow. Choose today if you are printing this morning’s runs. The CSV dates must match before you can print.</p>
           </div>
 
-          <form id="link-form" class="link-form">
-            <label for="manifest-link">Paste the email’s locally link</label>
-            <p id="link-help">In Outlook, right-click locally and choose Copy link. Paste the complete link here.</p>
-            <input id="manifest-link" type="url" required autocomplete="off" spellcheck="false" aria-describedby="link-help" placeholder="https://…" />
-            <button id="load-link" class="primary-button" type="submit">Load manifest from link</button>
-          </form>
-          <p id="link-fallback" hidden>Direct loading is blocked or the link is unavailable. <a id="download-link" target="_blank" rel="noopener noreferrer">Download CSV from email link</a>, then choose it below from Downloads.</p>
-          <p class="format-note">Or choose a CSV already in Downloads:</p>
-
           <input
             id="file-input"
             class="visually-hidden"
@@ -97,7 +88,7 @@
                 <path d="M19 4v7h6M16 14v9M12.5 17.5 16 14l3.5 3.5" />
               </svg>
             </span>
-            <span class="drop-primary">Choose today’s CSV</span>
+            <span class="drop-primary">Choose the manifest CSV</span>
             <span class="drop-secondary">Look in Downloads, or drop the file here</span>
             <span class="select-file-label">Select CSV</span>
           </button>

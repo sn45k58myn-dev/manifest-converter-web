@@ -800,13 +800,6 @@ summary:focus-visible { outline: 3px solid #65b7da; outline-offset: 3px; }
   .run-sheet td img { width: 100%; max-width: 65mm; height: 8mm; object-fit: contain; }
 }
 
-.link-form { display: grid; gap: 0.75rem; margin-bottom: 1rem; }
-.link-form label { font-weight: 700; font-size: 1.1rem; }
-.link-form p { margin: 0; }
-.link-form input { width: 100%; min-width: 0; padding: 0.85rem; border: 1px solid #879ca6; border-radius: 8px; font: inherit; }
-#link-fallback { padding: 1rem; background: #fff3d7; color: #302400; border: 1px solid #a87b12; border-radius: 8px; }
-#link-fallback a { color: #16384c; font-weight: bold; text-decoration: underline; }
-
 .run-date-field { display: grid; gap: 0.6rem; margin-bottom: 1.5rem; }
 .run-date-field label { font-weight: 700; }
 .run-date-field input { padding: 0.7rem; font: inherit; width: min(100%, 18rem); border: 1px solid #879ca6; border-radius: 8px; }
