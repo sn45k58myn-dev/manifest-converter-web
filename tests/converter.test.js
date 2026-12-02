@@ -9,7 +9,8 @@ import {
   DEFAULT_PREFERENCES,
   buildManifestWorkbook,
   buildOutputFileName,
-  parseManifest
+  parseManifest,
+  normalisePreferences
 } from "../src/converter.js";
 
 const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
@@ -37,6 +38,9 @@ async function fixtureText() {
 }
 
 describe("manifest parsing", () => {
+  test("delivery borders cannot be disabled by old saved preferences", () => {
+    expect(normalisePreferences({ addDeliveryBorders: false }).addDeliveryBorders).toBe(true);
+  });
   test("preserves the proven default order, notes and totals", async () => {
     const manifest = parseManifest(await fixtureText(), DEFAULT_PREFERENCES);
 
@@ -168,7 +172,7 @@ describe("workbook generation", () => {
     const vehicleA = workbook.getWorksheet("Vehicle A");
 
     expect(vehicleA.getCell("G4").value).toBeNull();
-    expect(vehicleA.getCell("A5").border.bottom).toBeUndefined();
+    expect(vehicleA.getCell("A5").border.bottom.style).toBe("medium");
   });
 
   test("uses the established converted filename", () => {

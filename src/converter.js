@@ -13,7 +13,7 @@ export const DEFAULT_PREFERENCES = Object.freeze({
   includeBulkPickNote: true,
   includeTradeRedeliveryNote: true,
   includeItems: false,
-  addDeliveryBorders: false
+  addDeliveryBorders: true
 });
 
 export function normalisePreferences(value = {}) {
@@ -36,7 +36,7 @@ export function normalisePreferences(value = {}) {
     includeBulkPickNote: value.includeBulkPickNote !== false,
     includeTradeRedeliveryNote: value.includeTradeRedeliveryNote !== false,
     includeItems: value.includeItems === true,
-    addDeliveryBorders: value.addDeliveryBorders === true
+    addDeliveryBorders: true
   };
 }
 

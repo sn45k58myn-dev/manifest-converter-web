@@ -772,3 +772,30 @@ a:focus-visible {
     transition: none !important;
   }
 }
+
+/* Staff use one main action; optional settings stay closed until needed. */
+.workspace-grid { grid-template-columns: minmax(0, 1fr); max-width: 900px; margin-inline: auto; }
+.preferences-card summary { cursor: pointer; font-size: 1.1rem; font-weight: 700; padding: 0.5rem; }
+.preferences-card[open] summary { margin-bottom: 1.5rem; }
+#print-button { margin-bottom: 0.75rem; }
+#convert-button { background: white; color: #16384c; border: 1px solid #16384c; }
+#convert-button .button-icon { display: none; }
+#print-sheets { display: none; }
+summary:focus-visible { outline: 3px solid #65b7da; outline-offset: 3px; }
+@page { size: A4 landscape; margin: 10mm; }
+@media print {
+  body { background: white; color: black; }
+  body > :not(#print-sheets) { display: none !important; }
+  #print-sheets { display: block; font: 10pt Arial, sans-serif; }
+  .run-sheet + .run-sheet { break-before: page; }
+  .run-sheet table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .run-sheet thead { display: table-header-group; }
+  .run-sheet tr { break-inside: avoid; }
+  .run-sheet th, .run-sheet td { padding: 3mm 2mm; text-align: left; vertical-align: middle; overflow-wrap: anywhere; white-space: pre-line; }
+  .run-sheet tbody tr + tr { border-top: 1.5pt solid #7f7f7f; }
+  .run-sheet thead tr:last-child { border-block: 1pt solid black; }
+  .run-sheet h1 { font-size: 15pt; margin: 0 0 2mm; }
+  .run-sheet p { font-size: 10pt; font-weight: normal; margin: 0 0 3mm; }
+  .run-sheet th:first-child:not([colspan]) { width: 25%; }
+  .run-sheet td img { width: 100%; max-width: 65mm; height: 8mm; object-fit: contain; }
+}

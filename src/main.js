@@ -1,3 +1,4 @@
+import { renderRunSheets } from "./print.js";
 import "./styles.css";
 import {
   DEFAULT_PREFERENCES,
@@ -15,6 +16,8 @@ const elements = {
   fileName: document.querySelector("#file-name"),
   fileMeta: document.querySelector("#file-meta"),
   removeFile: document.querySelector("#remove-file"),
+  printButton: document.querySelector("#print-button"),
+  printSheets: document.querySelector("#print-sheets"),
   convertButton: document.querySelector("#convert-button"),
   convertButtonLabel: document.querySelector("#convert-button-label"),
   statusPanel: document.querySelector("#status-panel"),
@@ -36,6 +39,7 @@ applyPreferencesToForm(preferences);
 elements.fileTrigger.addEventListener("click", () => elements.fileInput.click());
 elements.fileInput.addEventListener("change", () => selectFile(elements.fileInput.files[0]));
 elements.removeFile.addEventListener("click", clearSelectedFile);
+elements.printButton.addEventListener("click", printSelectedFile);
 elements.convertButton.addEventListener("click", convertSelectedFile);
 
 for (const eventName of ["dragenter", "dragover"]) {
@@ -104,16 +108,38 @@ async function reviewSelectedFile(file) {
       `${parsedManifest.orderCount} ${pluralise(parsedManifest.orderCount, "order")}`,
       `${parsedManifest.vehicleCount} ${pluralise(parsedManifest.vehicleCount, "vehicle")}`
     ].join(" · ");
+    elements.printButton.disabled = false;
     setStatus(
       "ready",
-      "Ready to convert",
+      "Ready to print",
       `${parsedManifest.orderCount} orders across ${parsedManifest.vehicleCount} vehicles.`
     );
     elements.convertButton.disabled = false;
   } catch (error) {
     parsedManifest = null;
+    elements.printButton.disabled = true;
+    elements.printSheets.replaceChildren();
     elements.convertButton.disabled = true;
     setStatus("error", "Manifest could not be read", messageFromError(error));
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function printSelectedFile() {
+  if (!selectedFile || !parsedManifest) return;
+  setBusy(true, "Preparing run sheets…");
+  setStatus("working", "Preparing all run sheets", "Creating vehicle sheets and barcodes on this device.");
+  try {
+    await nextPaint();
+    renderRunSheets(elements.printSheets, parsedManifest, selectedFile.name, preferences);
+    await Promise.all([...elements.printSheets.querySelectorAll("img")].map((img) => img.decode()));
+    await nextPaint();
+    window.print();
+    setStatus("success", "Run sheets ready", "If you cancelled printing, click Print all run sheets to try again.");
+  } catch (error) {
+    elements.printSheets.replaceChildren();
+    setStatus("error", "Could not prepare printing", messageFromError(error));
   } finally {
     setBusy(false);
   }
@@ -155,6 +181,8 @@ function clearSelectedFile() {
   elements.fileInput.value = "";
   elements.fileSummary.hidden = true;
   elements.convertButton.disabled = true;
+  elements.printButton.disabled = true;
+  elements.printSheets.replaceChildren();
   setStatus("neutral", "No manifest selected", "Choose a CSV to review it before conversion.");
   elements.fileTrigger.focus();
 }
@@ -162,12 +190,14 @@ function clearSelectedFile() {
 function setBusy(isBusy, label) {
   elements.convertButton.classList.toggle("is-busy", isBusy);
   elements.convertButton.disabled = isBusy || !parsedManifest;
+  elements.printButton.disabled = isBusy || !parsedManifest;
+  elements.resetPreferences.disabled = isBusy;
   elements.fileTrigger.disabled = isBusy;
   elements.removeFile.disabled = isBusy;
   elements.preferencesForm.querySelectorAll("input, textarea").forEach((control) => {
     control.disabled = isBusy;
   });
-  elements.convertButtonLabel.textContent = isBusy ? label : "Convert and download";
+  elements.convertButtonLabel.textContent = isBusy ? label : "Download Excel copy (optional)";
 }
 
 function setStatus(kind, title, message) {
@@ -184,7 +214,7 @@ function preferencesFromForm() {
     includeBulkPickNote: data.has("includeBulkPickNote"),
     includeTradeRedeliveryNote: data.has("includeTradeRedeliveryNote"),
     includeItems: data.has("includeItems"),
-    addDeliveryBorders: data.has("addDeliveryBorders")
+    addDeliveryBorders: true
   });
 }
 
@@ -194,8 +224,7 @@ function applyPreferencesToForm(value) {
     "bulkyItemsFirst",
     "includeBulkPickNote",
     "includeTradeRedeliveryNote",
-    "includeItems",
-    "addDeliveryBorders"
+    "includeItems"
   ]) {
     elements.preferencesForm.elements[name].checked = options[name];
   }

@@ -40,11 +40,11 @@
     <main id="main-content" class="page-shell">
       <section class="intro" aria-labelledby="page-title">
         <div>
-          <p class="section-kicker">CSV to Excel</p>
-          <h2 id="page-title">Create a driver-ready workbook</h2>
+          <p class="section-kicker">Daily manifest</p>
+          <h2 id="page-title">Print today’s run sheets</h2>
           <p>
-            Select one manifest CSV. The conversion happens on this device and
-            the finished Excel workbook downloads when it is ready.
+            Download the CSV from today’s “[EXTERNAL] 1172 - Load Manifest from” email.
+            Choose that file below, then print all run sheets. No Excel needed.
           </p>
         </div>
         <div class="privacy-note">
@@ -63,7 +63,7 @@
               <span class="step-number">1</span>
               <div>
                 <h3 id="convert-heading">Choose the manifest</h3>
-                <p>Use the original 12-column CSV export.</p>
+                <p>Choose the CSV you just downloaded from the email.</p>
               </div>
             </div>
           </div>
@@ -82,8 +82,8 @@
                 <path d="M19 4v7h6M16 14v9M12.5 17.5 16 14l3.5 3.5" />
               </svg>
             </span>
-            <span class="drop-primary">Drop a CSV here</span>
-            <span class="drop-secondary">or select a file from this computer</span>
+            <span class="drop-primary">Choose today’s CSV</span>
+            <span class="drop-secondary">Look in Downloads, or drop the file here</span>
             <span class="select-file-label">Select CSV</span>
           </button>
 
@@ -108,20 +108,24 @@
             </div>
           </div>
 
-          <button id="convert-button" class="primary-button" type="button" disabled>
+          <button id="print-button" class="primary-button" type="button" disabled>Print all run sheets</button>
+
+          <button id="convert-button" class="text-button download-button" type="button" disabled>
             <span class="button-spinner" aria-hidden="true"></span>
             <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 3v12M7 10l5 5 5-5M5 20h14" />
             </svg>
-            <span id="convert-button-label">Convert and download</span>
+            <span id="convert-button-label">Download Excel copy (optional)</span>
           </button>
 
           <p class="format-note">
-            Output: one worksheet per vehicle, Code128 barcodes, A4 landscape and fit to width.
+            All vehicles print together in A4 landscape. Each vehicle starts on a new page.
+            In the print window, choose your printer and click Print.
           </p>
         </section>
 
-        <aside class="card preferences-card" aria-labelledby="preferences-heading">
+        <details class="card preferences-card">
+          <summary>Run sheet settings</summary>
           <div class="card-heading preferences-heading-row">
             <div>
               <span class="step-number">2</span>
@@ -172,16 +176,10 @@
               <input name="includeItems" type="checkbox" role="switch" />
             </label>
 
-            <label class="preference-row">
-              <span>
-                <strong>Delivery borders</strong>
-                <small>Add bold horizontal separators between deliveries.</small>
-              </span>
-              <input name="addDeliveryBorders" type="checkbox" role="switch" />
-            </label>
+
           </form>
           <p id="preference-status" class="preference-status" aria-live="polite"></p>
-        </aside>
+        </details>
       </div>
 
       <section class="browser-limit" aria-labelledby="automatic-heading">
@@ -192,14 +190,16 @@
           </svg>
         </div>
         <div>
-          <h3 id="automatic-heading">Need automatic folder watching?</h3>
+          <h3 id="automatic-heading">Keep this page handy</h3>
           <p>
-            Use the Windows edition for the Incoming and Converted folder workflow.
-            Browsers require a person to select each CSV.
+            In Edge, press Ctrl+D to bookmark this page. Nothing runs in the background.
+            You only need your email, the downloaded CSV and this page.
           </p>
         </div>
       </section>
     </main>
+
+    <div id="print-sheets" aria-hidden="true"></div>
 
     <footer>
       <span>Manifest Converter Web</span>
