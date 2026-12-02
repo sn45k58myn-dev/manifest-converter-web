@@ -40,11 +40,10 @@
     <main id="main-content" class="page-shell">
       <section class="intro" aria-labelledby="page-title">
         <div>
-          <p class="section-kicker">Daily manifest</p>
-          <h2 id="page-title">Print today’s run sheets</h2>
+          <p class="section-kicker">Manifest Converter</p>
+          <h2 id="page-title">Print run sheets</h2>
           <p>
-            Use the “[EXTERNAL] 1172 - Load Manifest from” email.
-            Download the CSV using the email’s locally link. Choose it below, then print all run sheets. No Excel needed.
+            Choose your manifest CSV, then print all run sheets.
           </p>
         </div>
         <div class="privacy-note">
@@ -70,8 +69,7 @@
 
           <div class="run-date-field">
             <label for="run-date">Which day are these runs for?</label>
-            <input id="run-date" type="date" required aria-describedby="run-date-help" />
-            <p id="run-date-help">Defaults to tomorrow. Choose today if you are printing this morning’s runs. The CSV dates must match before you can print.</p>
+            <input id="run-date" type="date" required />
           </div>
 
           <input
@@ -215,3 +213,4 @@
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
+
