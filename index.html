@@ -27,7 +27,7 @@
           </svg>
         </div>
         <div>
-          <p class="eyebrow">Delivery workbook tool</p>
+          <p class="eyebrow">Delivery operations</p>
           <h1>Manifest Converter</h1>
         </div>
         <div class="privacy-badge">
@@ -40,35 +40,30 @@
     <main id="main-content" class="page-shell">
       <section class="intro" aria-labelledby="page-title">
         <div>
-          <p class="section-kicker">Manifest Converter</p>
+          <p class="section-kicker">Manifest workspace</p>
           <h2 id="page-title">Print run sheets</h2>
           <p>
             Choose your manifest CSV, then print all run sheets.
           </p>
         </div>
-        <div class="privacy-note">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 3 5 6v5c0 4.5 2.8 8.4 7 10 4.2-1.6 7-5.5 7-10V6z" />
-            <path d="m9.5 12 1.7 1.7 3.6-4" />
-          </svg>
-          <span>Fully local converter, made easier by Chris for Mr. Perfect.</span>
-        </div>
+
       </section>
 
       <div class="workspace-grid">
         <section class="card converter-card" aria-labelledby="convert-heading">
           <div class="card-heading">
             <div>
-              <span class="step-number">1</span>
               <div>
-                <h3 id="convert-heading">Choose the manifest</h3>
-                <p>Use the report for the run date you need. Check the dates before printing.</p>
+                <h3 id="convert-heading">Prepare your run sheets</h3>
+                <p>Select the run date and choose your manifest file.</p>
               </div>
             </div>
           </div>
 
+          <div class="converter-body">
+          <div class="manifest-input">
           <div class="run-date-field">
-            <label for="run-date">Which day are these runs for?</label>
+            <label for="run-date">Run date</label>
             <input id="run-date" type="date" required />
           </div>
 
@@ -91,6 +86,9 @@
             <span class="select-file-label">Select CSV</span>
           </button>
 
+          </div>
+          <div class="manifest-output">
+          <h3 class="review-heading">Review &amp; print</h3>
           <div id="file-summary" class="file-summary" hidden>
             <div class="file-type" aria-hidden="true">CSV</div>
             <div class="file-details">
@@ -108,7 +106,7 @@
             <div class="status-icon" aria-hidden="true"></div>
             <div>
               <strong id="status-title">No manifest selected</strong>
-              <p id="status-message">Choose a CSV to review it before conversion.</p>
+              <p id="status-message">Select a CSV to check its run date and prepare the sheets.</p>
             </div>
           </div>
 
@@ -126,13 +124,14 @@
             All vehicles print together in A4 landscape. Each vehicle starts on a new page.
             In the print window, choose your printer and click Print.
           </p>
+          </div>
+          </div>
         </section>
 
         <details class="card preferences-card">
           <summary>Run sheet settings</summary>
           <div class="card-heading preferences-heading-row">
             <div>
-              <span class="step-number">2</span>
               <div>
                 <h3 id="preferences-heading">Preferences</h3>
                 <p>Saved in this browser.</p>
@@ -196,8 +195,7 @@
         <div>
           <h3 id="automatic-heading">Keep this page handy</h3>
           <p>
-            In Edge, press Ctrl+D to bookmark this page. Nothing runs in the background.
-            You only need your email, the downloaded CSV and this page.
+            Press Ctrl+D in Edge to save this page to your favourites.
           </p>
         </div>
       </section>
@@ -206,11 +204,10 @@
     <div id="print-sheets" aria-hidden="true"></div>
 
     <footer>
-      <span>Manifest Converter Web</span>
+      <span class="converter-credit">Fully local converter, made easier by Chris for Mr. Perfect.</span>
       <span>Developed by Chris Ryan</span>
     </footer>
 
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
-

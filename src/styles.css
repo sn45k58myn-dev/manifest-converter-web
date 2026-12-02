@@ -804,3 +804,86 @@ summary:focus-visible { outline: 3px solid #65b7da; outline-offset: 3px; }
 .run-date-field label { font-weight: 700; }
 .run-date-field input { padding: 0.7rem; font: inherit; width: min(100%, 18rem); border: 1px solid #879ca6; border-radius: 8px; }
 .run-date-field p { margin: 0; }
+
+/* Workspace presentation is scoped to screen; printed run sheets keep their layout. */
+@media screen {
+  :root {
+    --ink: #172c3c;
+    --muted: #536574;
+    --navy: #173e56;
+    --navy-deep: #102f43;
+    --border: #dce4ea;
+    --background: #f3f6f9;
+    --shadow: 0 6px 24px rgba(26, 47, 65, 0.045);
+  }
+  body { line-height: 1.5; }
+  .site-header { border-bottom: 0; }
+  .header-inner, .page-shell, footer { width: min(1040px, calc(100% - 3rem)); }
+  .header-inner { min-height: 80px; }
+  .brand-mark { width: 42px; height: 46px; background: transparent; border: 0; }
+  .brand-mark svg { width: 34px; }
+  .eyebrow, .section-kicker { font-size: 0.875rem; letter-spacing: 0.09em; }
+  .site-header h1 { font-size: 1.3rem; font-weight: 650; letter-spacing: -0.02em; }
+  .privacy-badge { font-size: 0.875rem; border-color: #527080; border-radius: 6px; padding: 0.45rem 0.75rem; }
+  .privacy-dot { box-shadow: none; }
+  .page-shell { padding-top: 2.5rem; padding-bottom: 1.5rem; }
+  .intro { display: block; margin-bottom: 1.75rem; }
+  .intro .section-kicker { margin-bottom: 0.5rem; color: var(--blue); }
+  .intro h2 { font-size: clamp(2rem, 4vw, 2.6rem); font-weight: 650; line-height: 1.2; margin-bottom: 0.5rem; }
+  .intro p { font-size: 1rem; }
+  .workspace-grid { max-width: none; gap: 1rem; }
+  .card { border-radius: 12px; box-shadow: var(--shadow); }
+  .converter-card { padding: 0; overflow: hidden; }
+  .converter-card > .card-heading { padding: 1.4rem 1.75rem; margin: 0; border-bottom: 1px solid var(--border); }
+  .card-heading h3, .review-heading { font-size: 1.05rem; font-weight: 650; margin: 0 0 0.25rem; }
+  .card-heading p { font-size: 0.875rem; }
+  .converter-body { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+  .manifest-input, .manifest-output { min-width: 0; padding: 1.75rem; }
+  .manifest-output { background: #fafcfd; border-left: 1px solid var(--border); display: flex; flex-direction: column; }
+  .run-date-field { gap: 0.5rem; margin-bottom: 1.25rem; }
+  .run-date-field label { font-size: 0.875rem; font-weight: 650; }
+  .run-date-field input { width: 100%; max-width: none; background: #fff; border-color: #aebfcb; border-radius: 6px; min-height: 46px; }
+  .drop-zone { min-height: 230px; padding: 1.5rem 1rem; border: 1.5px dashed #9fb4c4; border-radius: 8px; background: #f8fbfd; }
+  .drop-icon { height: 46px; width: 46px; border-radius: 10px; margin: 0 0 0.25rem; }
+  .drop-icon svg { width: 27px; }
+  .drop-primary { font-size: 1rem; font-weight: 650; }
+  .drop-secondary, .select-file-label { font-size: 0.875rem; }
+  .select-file-label { min-width: 128px; border-radius: 6px; padding: 0.6rem 1rem; border-color: #9eb2c0; }
+  .review-heading { margin-bottom: 0.75rem; }
+  .status-panel { min-height: 116px; margin: 0 0 1.25rem; border-radius: 8px; padding: 1rem; }
+  .status-panel strong { font-size: 0.9375rem; margin-bottom: 0.4rem; }
+  .status-panel p { font-size: 0.875rem; line-height: 1.6; }
+  .status-icon { width: 8px; height: 8px; margin-top: 0.45rem; box-shadow: none; }
+  .file-summary { margin: 0 0 1rem; background: white; }
+  .file-details strong { font-size: 0.875rem; overflow-wrap: anywhere; white-space: normal; }
+  .file-details span, .file-type { font-size: 0.875rem; }
+  #print-button { min-height: 50px; margin-top: auto; margin-bottom: 0.75rem; border-radius: 6px; font-size: 1rem; font-weight: 650; }
+  .primary-button:disabled { background: #dfe6eb; color: #586c7b; }
+  #convert-button { min-height: 42px; border-radius: 6px; background: white; border: 1px solid #aebfcb; color: var(--navy); width: 100%; font-size: 0.875rem; }
+  #convert-button:disabled { border-color: #d4dfe6; color: #657786; cursor: not-allowed; }
+  .format-note { font-size: 0.875rem; line-height: 1.6; text-align: left; margin-top: 1rem; }
+  .preferences-card { padding: 1rem 1.5rem; box-shadow: none; }
+  .preferences-card summary { font-size: 0.9375rem; padding: 0.25rem; font-weight: 600; }
+  .preferences-card[open] summary { margin-bottom: 1.25rem; }
+  .preferences-card .card-heading { margin-bottom: 0.75rem; }
+  .preference-row strong, .keyword-field > label, .text-button { font-size: 0.9375rem; }
+  .preference-row small, .keyword-field small, .keyword-field textarea, .preference-status { font-size: 0.875rem; }
+  .preference-row { padding-block: 1rem; }
+  .browser-limit { padding: 1rem 0; margin-top: 1rem; background: transparent; border: 0; border-radius: 0; align-items: center; }
+  .browser-limit .limit-icon { background: transparent; width: 30px; height: 30px; color: var(--muted); }
+  .browser-limit h3 { font-size: 0.875rem; font-weight: 600; color: var(--ink); }
+  .browser-limit p { font-size: 0.875rem; color: var(--muted); }
+  footer { padding: 1.25rem 0 1.75rem; border-top: 1px solid var(--border); font-size: 0.875rem; color: var(--muted); }
+  .converter-credit { max-width: 36rem; }
+}
+@media screen and (max-width: 760px) {
+  .header-inner, .page-shell, footer { width: calc(100% - 2rem); }
+  .converter-body { grid-template-columns: minmax(0, 1fr); }
+  .manifest-output { border-left: 0; border-top: 1px solid var(--border); }
+  .manifest-input, .manifest-output { padding: 1.25rem; }
+  .converter-card > .card-heading { padding: 1.25rem; }
+  .page-shell { padding-top: 1.75rem; }
+  #print-button { margin-top: 0; }
+  .privacy-badge { display: none; }
+  footer { flex-direction: column; gap: 0.5rem; }
+}
