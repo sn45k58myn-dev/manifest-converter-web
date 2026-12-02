@@ -1,3 +1,5 @@
+import { checkRunDate, tomorrowKey } from "./run-date.js";
+import { fetchManifestLink, resolveManifestLink } from "./link.js";
 import { renderRunSheets } from "./print.js";
 import "./styles.css";
 import {
@@ -10,6 +12,12 @@ import {
 const SETTINGS_KEY = "manifest-converter-web-preferences-v1";
 
 const elements = {
+  runDate: document.querySelector("#run-date"),
+  linkForm: document.querySelector("#link-form"),
+  linkInput: document.querySelector("#manifest-link"),
+  loadLink: document.querySelector("#load-link"),
+  linkFallback: document.querySelector("#link-fallback"),
+  downloadLink: document.querySelector("#download-link"),
   fileInput: document.querySelector("#file-input"),
   fileTrigger: document.querySelector("#file-trigger"),
   fileSummary: document.querySelector("#file-summary"),
@@ -35,6 +43,13 @@ let preferences = loadPreferences();
 let preferenceStatusTimer = null;
 
 applyPreferencesToForm(preferences);
+elements.runDate.value = tomorrowKey();
+elements.runDate.addEventListener("change", () => {
+  elements.printSheets.replaceChildren();
+  if (selectedFile) reviewSelectedFile(selectedFile);
+});
+
+elements.linkForm.addEventListener("submit", loadManifestFromLink);
 
 elements.fileTrigger.addEventListener("click", () => elements.fileInput.click());
 elements.fileInput.addEventListener("change", () => selectFile(elements.fileInput.files[0]));
@@ -81,14 +96,49 @@ elements.resetPreferences.addEventListener("click", () => {
   }
 });
 
+async function loadManifestFromLink(event) {
+  event.preventDefault();
+  const originalLink = elements.linkInput.value.trim();
+  elements.linkFallback.hidden = true;
+  try {
+    resolveManifestLink(originalLink);
+  } catch (error) {
+    clearSelectedFile();
+    setStatus("error", "Check the report link", messageFromError(error));
+    elements.linkInput.focus();
+    return;
+  }
+  clearSelectedFile();
+  elements.downloadLink.href = originalLink;
+  setBusy(true, "Loading manifest…");
+  setStatus("working", "Loading the report", "Contacting Bringg. Your link is not saved by this app.");
+  try {
+    const text = await fetchManifestLink(originalLink);
+    const file = new File([text], "Bringg_manifest.csv", { type: "text/csv" });
+    await selectFile(file);
+    if (!parsedManifest) elements.linkFallback.hidden = false;
+    else elements.linkInput.value = "";
+  } catch (error) {
+    elements.linkFallback.hidden = false;
+    setStatus("error", "Download the CSV instead", error instanceof TypeError
+      ? "The browser could not load this report directly. Use Download CSV from email link, then choose the downloaded file below."
+      : messageFromError(error));
+  } finally {
+    setBusy(false);
+  }
+}
+
 async function selectFile(file) {
   if (!file) return;
 
   if (!file.name.toLocaleLowerCase("en-GB").endsWith(".csv")) {
+    clearSelectedFile();
     setStatus("error", "CSV required", "Select a file with a .csv extension.");
     return;
   }
 
+  elements.linkFallback.hidden = true;
+  elements.printSheets.replaceChildren();
   selectedFile = file;
   elements.fileName.textContent = file.name;
   elements.fileMeta.textContent = formatFileSize(file.size);
@@ -108,13 +158,13 @@ async function reviewSelectedFile(file) {
       `${parsedManifest.orderCount} ${pluralise(parsedManifest.orderCount, "order")}`,
       `${parsedManifest.vehicleCount} ${pluralise(parsedManifest.vehicleCount, "vehicle")}`
     ].join(" · ");
-    elements.printButton.disabled = false;
-    setStatus(
-      "ready",
-      "Ready to print",
-      `${parsedManifest.orderCount} orders across ${parsedManifest.vehicleCount} vehicles.`
-    );
-    elements.convertButton.disabled = false;
+    const check = checkRunDate(parsedManifest, elements.runDate.value);
+    const displayDates = check.dates.map((date) => date.split("-").reverse().join("/"));
+    if (check.matches) {
+      setStatus("ready", "Date checked — ready to print", `${parsedManifest.orderCount} orders across ${parsedManifest.vehicleCount} vehicles. Run date: ${displayDates.join(", ")}.`);
+    } else {
+      setStatus("error", "Check the run date before printing", `${displayDates.length ? `CSV run date: ${displayDates.join(", ")}.` : "No valid run dates found in the CSV."} ${check.missing ? `${check.missing} orders have no readable date. ` : ""}Choose the correct report or change the expected run date above. Printing is paused.`);
+    }
   } catch (error) {
     parsedManifest = null;
     elements.printButton.disabled = true;
@@ -127,7 +177,7 @@ async function reviewSelectedFile(file) {
 }
 
 async function printSelectedFile() {
-  if (!selectedFile || !parsedManifest) return;
+  if (!selectedFile || !parsedManifest || !checkRunDate(parsedManifest, elements.runDate.value).matches) return;
   setBusy(true, "Preparing run sheets…");
   setStatus("working", "Preparing all run sheets", "Creating vehicle sheets and barcodes on this device.");
   try {
@@ -190,7 +240,11 @@ function clearSelectedFile() {
 function setBusy(isBusy, label) {
   elements.convertButton.classList.toggle("is-busy", isBusy);
   elements.convertButton.disabled = isBusy || !parsedManifest;
-  elements.printButton.disabled = isBusy || !parsedManifest;
+  elements.printButton.disabled = isBusy || !parsedManifest || !checkRunDate(parsedManifest, elements.runDate.value).matches;
+  elements.runDate.disabled = isBusy;
+  elements.linkInput.disabled = isBusy;
+  elements.loadLink.disabled = isBusy;
+  elements.loadLink.textContent = isBusy ? "Please wait…" : "Load manifest from link";
   elements.resetPreferences.disabled = isBusy;
   elements.fileTrigger.disabled = isBusy;
   elements.removeFile.disabled = isBusy;

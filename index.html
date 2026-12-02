@@ -10,7 +10,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://eu2-api.bringg.com https://storage.googleapis.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
     />
     <meta name="theme-color" content="#16384c" />
     <title>Manifest Converter</title>
@@ -43,8 +43,8 @@
           <p class="section-kicker">Daily manifest</p>
           <h2 id="page-title">Print today’s run sheets</h2>
           <p>
-            Download the CSV from today’s “[EXTERNAL] 1172 - Load Manifest from” email.
-            Choose that file below, then print all run sheets. No Excel needed.
+            Use the “[EXTERNAL] 1172 - Load Manifest from” email.
+            Paste its locally link, or choose a downloaded CSV, then print all run sheets. No Excel needed.
           </p>
         </div>
         <div class="privacy-note">
@@ -63,10 +63,25 @@
               <span class="step-number">1</span>
               <div>
                 <h3 id="convert-heading">Choose the manifest</h3>
-                <p>Choose the CSV you just downloaded from the email.</p>
+                <p>Use the report for the run date you need. Check the dates before printing.</p>
               </div>
             </div>
           </div>
+
+          <div class="run-date-field">
+            <label for="run-date">Which day are these runs for?</label>
+            <input id="run-date" type="date" required aria-describedby="run-date-help" />
+            <p id="run-date-help">Defaults to tomorrow. Choose today if you are printing this morning’s runs. The CSV dates must match before you can print.</p>
+          </div>
+
+          <form id="link-form" class="link-form">
+            <label for="manifest-link">Paste the email’s locally link</label>
+            <p id="link-help">In Outlook, right-click locally and choose Copy link. Paste the complete link here.</p>
+            <input id="manifest-link" type="url" required autocomplete="off" spellcheck="false" aria-describedby="link-help" placeholder="https://…" />
+            <button id="load-link" class="primary-button" type="submit">Load manifest from link</button>
+          </form>
+          <p id="link-fallback" hidden>Direct loading is blocked or the link is unavailable. <a id="download-link" target="_blank" rel="noopener noreferrer">Download CSV from email link</a>, then choose it below from Downloads.</p>
+          <p class="format-note">Or choose a CSV already in Downloads:</p>
 
           <input
             id="file-input"
