@@ -43,7 +43,7 @@
           <p class="section-kicker">Fully local converter, Made Easier By Chris For Mr.Perfect</p>
           <h2 id="page-title">Print Tomorrow’s run sheets</h2>
           <p>
-            Choose the <strong><u>LOAD</u></strong> manifest CSV, then print all run sheets.
+            Choose the <strong><u>DISPATCH</u></strong> report CSV, then print all run sheets.
           </p>
         </div>
 
@@ -81,7 +81,7 @@
                 <path d="M19 4v7h6M16 14v9M12.5 17.5 16 14l3.5 3.5" />
               </svg>
             </span>
-            <span class="drop-primary">Choose the manifest CSV</span>
+            <span class="drop-primary">Choose the Dispatch CSV</span>
             <span class="drop-secondary">Look in Downloads, or drop the file here</span>
             <span class="select-file-label">Select CSV</span>
           </button>
@@ -140,8 +140,9 @@
             <button id="reset-preferences" class="text-button" type="button">Reset</button>
           </div>
 
+          <p id="dispatch-info" hidden>Dispatch reports keep all vehicle entries in priority order. Item details and weights are not included in this report.</p>
           <form id="preferences-form" class="preferences-form">
-            <label class="preference-row">
+            <label class="preference-row" data-load-only>
               <span>
                 <strong>Bulky items first</strong>
                 <small>Sort matching orders to the top of each vehicle.</small>
@@ -149,7 +150,7 @@
               <input name="bulkyItemsFirst" type="checkbox" role="switch" />
             </label>
 
-            <div class="keyword-field">
+            <div class="keyword-field" data-load-only>
               <label for="bulky-keywords">Bulky item keywords</label>
               <textarea id="bulky-keywords" name="bulkyKeywords" rows="3" spellcheck="false"></textarea>
               <small>Enter one phrase per line.</small>
@@ -171,7 +172,7 @@
               <input name="includeTradeRedeliveryNote" type="checkbox" role="switch" />
             </label>
 
-            <label class="preference-row">
+            <label class="preference-row" data-load-only>
               <span>
                 <strong>Include Items column</strong>
                 <small>Output inventory names for each delivery.</small>

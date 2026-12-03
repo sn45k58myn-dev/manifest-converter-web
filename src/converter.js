@@ -2,6 +2,7 @@ import JsBarcode from "jsbarcode";
 import Papa from "papaparse";
 
 const EXPECTED_COLUMN_COUNT = 12;
+const DISPATCH_HEADERS = ["Route Vehicle Name", "Order Priority", "Order External ID", "First Way Point Scheduled Time", "Customer Name (First Stop)"];
 const MONTH_NAMES_SHORT = [
   "Jan", "Feb", "Mar", "Apr", "May", "Jun",
   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
@@ -61,9 +62,11 @@ export function parseManifest(csvText, preferences = DEFAULT_PREFERENCES) {
 
   rows[0][0] = rows[0][0].replace(/^\uFEFF/, "");
 
-  if (rows[0].length !== EXPECTED_COLUMN_COUNT) {
+  const dispatchIndexes = DISPATCH_HEADERS.map((header) => rows[0].findIndex((value) => value.trim().toLowerCase() === header.toLowerCase()));
+  const isDispatch = rows[0].length === DISPATCH_HEADERS.length && dispatchIndexes.every((index) => index >= 0);
+  if (!isDispatch && rows[0].length !== EXPECTED_COLUMN_COUNT) {
     throw new Error(
-      `Unexpected source column count: ${rows[0].length}. Expected ${EXPECTED_COLUMN_COUNT}.`
+      `Unexpected source column count: ${rows[0].length}. Expected 12 Load Manifest columns or the 5 Dispatch Report columns.`
     );
   }
 
@@ -75,7 +78,24 @@ export function parseManifest(csvText, preferences = DEFAULT_PREFERENCES) {
       return padded;
     });
 
-  const orders = combineRowsByOrder(sourceRows, options);
+  const orders = isDispatch
+    ? sourceRows.map((row) => {
+      const [vehicle, priority, rawOrderId, scheduledAt, customer] = dispatchIndexes.map((index) => row[index]);
+      return {
+        vehicle: displayVehicleName(vehicle),
+        priority: parseNumber(priority),
+        orderId: cleanOrderId(rawOrderId),
+        sourceOrderId: rawOrderId,
+        scheduledDate: parseSourceDate(scheduledAt),
+        customer,
+        totalWeight: null,
+        totalQuantity: null,
+        items: "",
+        bulkyPick: false,
+        notes: buildOrderNotes(isBulkPickOrder(rawOrderId), isTradeOrRedeliveryOrder(rawOrderId), options)
+      };
+    })
+    : combineRowsByOrder(sourceRows, options);
   const vehicleMap = new Map();
 
   for (const order of orders) {
@@ -87,9 +107,9 @@ export function parseManifest(csvText, preferences = DEFAULT_PREFERENCES) {
 
   const vehicles = [...vehicleMap.values()].map((vehicle) => ({
     ...vehicle,
-    orders: options.bulkyItemsFirst
-      ? stableBulkyFirst(vehicle.orders)
-      : [...vehicle.orders]
+    orders: isDispatch
+      ? [...vehicle.orders].sort((left, right) => (left.priority ?? Infinity) - (right.priority ?? Infinity))
+      : options.bulkyItemsFirst ? stableBulkyFirst(vehicle.orders) : [...vehicle.orders]
   }));
 
   if (vehicles.length === 0) {
@@ -97,6 +117,7 @@ export function parseManifest(csvText, preferences = DEFAULT_PREFERENCES) {
   }
 
   return {
+    sourceFormat: isDispatch ? "dispatch" : "load",
     sourceRowCount: sourceRows.length,
     orderCount: orders.length,
     vehicleCount: vehicles.length,
@@ -140,15 +161,8 @@ export async function buildManifestWorkbook(
       }
     });
 
-    const headers = [
-      "Order barcode",
-      "Notes",
-      "Order ID",
-      "Customer (last stop)",
-      "Total weight",
-      "Total Items"
-    ];
-    if (options.includeItems) headers.push("Items");
+    const columns = getManifestColumns(manifest, options);
+    const headers = columns.map((column) => column.header);
 
     const manifestDate = vehicleGroup.orders.find((order) => order.scheduledDate)?.scheduledDate;
     const subtitleParts = [`${vehicleGroup.orders.length} orders`];
@@ -156,22 +170,14 @@ export async function buildManifestWorkbook(
     const generatedAt = generatedTimestampFromFilename(inputFileName);
     if (generatedAt) subtitleParts.push(`Generated ${generatedAt}`);
 
-    worksheet.getCell("A1").value = `Load Manifest — ${vehicleGroup.name}`;
+    worksheet.getCell("A1").value = `${manifest.sourceFormat === "dispatch" ? "Dispatch Report" : "Load Manifest"} — ${vehicleGroup.name}`;
     worksheet.getCell("A2").value = `${subtitleParts.join(". ")}.`;
     worksheet.getRow(4).values = headers;
 
     for (let index = 0; index < vehicleGroup.orders.length; index += 1) {
       const order = vehicleGroup.orders[index];
       const rowNumber = index + 5;
-      const rowValues = [
-        null,
-        order.notes,
-        order.orderId,
-        order.customer,
-        order.totalWeight,
-        order.totalQuantity
-      ];
-      if (options.includeItems) rowValues.push(order.items);
+      const rowValues = columns.map((column) => column.value(order));
       worksheet.getRow(rowNumber).values = rowValues;
 
       if (order.orderId) {
@@ -185,7 +191,7 @@ export async function buildManifestWorkbook(
       }
     }
 
-    formatWorksheet(worksheet, vehicleGroup.orders, headers.length, options);
+    formatWorksheet(worksheet, vehicleGroup.orders, columns, options);
   }
 
   const buffer = await workbook.xlsx.writeBuffer();
@@ -194,6 +200,32 @@ export async function buildManifestWorkbook(
     outputFileName: buildOutputFileName(inputFileName),
     workbook
   };
+}
+
+// Both outputs use these columns so the dispatch report never acquires invented totals.
+export function getManifestColumns(manifest, preferences = DEFAULT_PREFERENCES) {
+  const options = normalisePreferences(preferences);
+  const dispatch = manifest.sourceFormat === "dispatch";
+  const columns = [
+    { header: "Order barcode", width: 42, value: () => null },
+    { header: "Notes", width: 70, value: (order) => order.notes },
+    { header: "Order ID", width: 22, numFmt: "@", value: (order) => order.orderId },
+    { header: dispatch ? "Customer (first stop)" : "Customer (last stop)", width: 24, value: (order) => order.customer }
+  ];
+  if (dispatch) {
+    columns.push(
+      { header: "Order priority", width: 17, numFmt: "0", value: (order) => order.priority },
+      { header: "First stop time", width: 20, value: (order) => order.scheduledDate
+        ? `${String(order.scheduledDate.getHours()).padStart(2, "0")}:${String(order.scheduledDate.getMinutes()).padStart(2, "0")}` : "" }
+    );
+  } else {
+    columns.push(
+      { header: "Total weight", width: 17, numFmt: "#,##0.00", value: (order) => order.totalWeight },
+      { header: "Total Items", width: 15, numFmt: "#,##0", value: (order) => order.totalQuantity }
+    );
+    if (options.includeItems) columns.push({ header: "Items", width: 48, value: (order) => order.items });
+  }
+  return columns;
 }
 
 export function createBarcodeDataUrl(value) {
@@ -219,7 +251,9 @@ export function buildOutputFileName(inputFileName) {
   return `${base}_converted.xlsx`;
 }
 
-function formatWorksheet(worksheet, orders, lastColumn, options) {
+function formatWorksheet(worksheet, orders, columns, options) {
+  const lastColumn = columns.length;
+  const includeItems = columns.some((column) => column.header === "Items");
   const lastRow = Math.max(4, orders.length + 4);
 
   for (let row = 1; row <= lastRow; row += 1) {
@@ -252,7 +286,7 @@ function formatWorksheet(worksheet, orders, lastColumn, options) {
       cell.alignment = {
         ...cell.alignment,
         vertical: "middle",
-        ...(column === 7 && options.includeItems ? { wrapText: true } : {})
+        ...(column === 7 && includeItems ? { wrapText: true } : {})
       };
       cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFFFFF" } };
 
@@ -267,13 +301,14 @@ function formatWorksheet(worksheet, orders, lastColumn, options) {
   if (lastRow >= 5) {
     for (let row = 5; row <= lastRow; row += 1) {
       worksheet.getCell(row, 3).numFmt = "@";
-      worksheet.getCell(row, 5).numFmt = "#,##0.00";
-      worksheet.getCell(row, 6).numFmt = "#,##0";
+      columns.forEach((column, index) => {
+        if (column.numFmt) worksheet.getCell(row, index + 1).numFmt = column.numFmt;
+      });
     }
   }
 
-  [42, 70, 22, 24, 17, 15, 48].slice(0, lastColumn).forEach((width, index) => {
-    worksheet.getColumn(index + 1).width = width;
+  columns.forEach((column, index) => {
+    worksheet.getColumn(index + 1).width = column.width;
   });
 
   worksheet.getRow(1).height = 26;
@@ -282,13 +317,13 @@ function formatWorksheet(worksheet, orders, lastColumn, options) {
 
   for (let row = 5; row <= lastRow; row += 1) {
     const order = orders[row - 5];
-    const estimatedLines = options.includeItems
+    const estimatedLines = includeItems
       ? order.items.split("\n").reduce(
         (total, line) => total + Math.max(1, Math.ceil(line.length / 48)),
         0
       )
       : 1;
-    worksheet.getRow(row).height = options.includeItems
+    worksheet.getRow(row).height = includeItems
       ? Math.min(409, Math.max(32, estimatedLines * 20 + 8))
       : 32;
   }

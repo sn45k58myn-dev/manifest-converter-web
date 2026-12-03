@@ -118,10 +118,12 @@ async function reviewSelectedFile(file) {
       `${parsedManifest.orderCount} ${pluralise(parsedManifest.orderCount, "order")}`,
       `${parsedManifest.vehicleCount} ${pluralise(parsedManifest.vehicleCount, "vehicle")}`
     ].join(" · ");
+    document.querySelectorAll("[data-load-only]").forEach((control) => { control.hidden = parsedManifest.sourceFormat === "dispatch"; });
+    document.querySelector("#dispatch-info").hidden = parsedManifest.sourceFormat !== "dispatch";
     const check = checkRunDate(parsedManifest, elements.runDate.value);
     const displayDates = check.dates.map((date) => date.split("-").reverse().join("/"));
     if (check.matches) {
-      setStatus("ready", "Date checked — ready to print", `${parsedManifest.orderCount} orders across ${parsedManifest.vehicleCount} vehicles. Run date: ${displayDates.join(", ")}.`);
+      setStatus("ready", "Date checked — ready to print", `${parsedManifest.sourceFormat === "dispatch" ? "Dispatch Report" : "Load Manifest"}: ${parsedManifest.orderCount} orders across ${parsedManifest.vehicleCount} vehicles. Run date: ${displayDates.join(", ")}.`);
     } else {
       setStatus("error", "Check the run date before printing", `${displayDates.length ? `CSV run date: ${displayDates.join(", ")}.` : "No valid run dates found in the CSV."} ${check.missing ? `${check.missing} orders have no readable date. ` : ""}Choose the correct report or change the expected run date above. Printing is paused.`);
     }
@@ -188,6 +190,8 @@ async function convertSelectedFile() {
 function clearSelectedFile() {
   selectedFile = null;
   parsedManifest = null;
+  document.querySelectorAll("[data-load-only]").forEach((control) => { control.hidden = false; });
+  document.querySelector("#dispatch-info").hidden = true;
   elements.fileInput.value = "";
   elements.fileSummary.hidden = true;
   elements.convertButton.disabled = true;

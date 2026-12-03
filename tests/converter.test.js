@@ -10,7 +10,8 @@ import {
   buildManifestWorkbook,
   buildOutputFileName,
   parseManifest,
-  normalisePreferences
+  normalisePreferences,
+  getManifestColumns
 } from "../src/converter.js";
 
 const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
@@ -177,5 +178,56 @@ describe("workbook generation", () => {
 
   test("uses the established converted filename", () => {
     expect(buildOutputFileName("Example.CSV")).toBe("Example_converted.xlsx");
+  });
+});
+
+
+const dispatchHeader = "Route Vehicle Name,Order Priority,Order External ID,First Way Point Scheduled Time,Customer Name (First Stop)";
+const dispatchFixture = [dispatchHeader,
+  "Vehicle A,2,E1002_1B-example,2026/12/03 10:30:00,Test depot",
+  "Vehicle A,1,1001-example,2026/12/03 09:00:00,Test depot",
+  "Other store truck,1,1001-other,2026/12/03 09:15:00,Test depot",
+  "Extra vehicle,1,1003-example,2026/12/03 09:45:00,Test depot",
+  "Fourth vehicle,1,1004-example,2026/12/03 10:00:00,Test depot",
+  "Vehicle A,3,1001-another,2026/12/03 11:00:00,Test depot"
+].join("\n");
+
+describe("dispatch reports", () => {
+  test("keeps all entries across vehicles, including repeated cleaned order IDs", () => {
+    const manifest = parseManifest(dispatchFixture);
+    expect(manifest.sourceFormat).toBe("dispatch");
+    expect(manifest.vehicleCount).toBe(4);
+    expect(manifest.orderCount).toBe(6);
+    expect(manifest.sourceRowCount).toBe(6);
+    expect(manifest.vehicles[0].orders.map((order) => order.priority)).toEqual([1,2,3]);
+    expect(manifest.vehicles[0].orders[1].notes).toBe("STH&BULK | Trade/Redelivery - may not be in location");
+    expect(manifest.vehicles.every((vehicle) => vehicle.orders.every((order) => order.totalWeight === null && order.totalQuantity === null))).toBe(true);
+    expect(getManifestColumns(manifest, {includeItems:true}).map((column) => column.header)).toEqual(["Order barcode", "Notes", "Order ID", "Customer (first stop)", "Order priority", "First stop time"]);
+  });
+  test("recognises dispatch columns by their headings even if reordered", () => {
+    const manifest = parseManifest("Order External ID,Customer Name (First Stop),Route Vehicle Name,First Way Point Scheduled Time,Order Priority\n1001-test,Test depot,Vehicle A,2026/12/03 09:00:00,1");
+    expect(manifest.vehicles[0].name).toBe("Vehicle A");
+    expect(manifest.vehicles[0].orders[0].orderId).toBe("1001");
+    expect(manifest.vehicles[0].orders[0].scheduledDate.getDate()).toBe(3);
+  });
+  test("does not mistake unrelated five-column files for dispatch reports", () => {
+    expect(() => parseManifest("A,B,C,D,E\n1,2,3,4,5")).toThrow("Dispatch Report");
+  });
+  test("exports every vehicle with dispatch columns, barcodes and borders", async () => {
+    const manifest = parseManifest(dispatchFixture);
+    const result = await buildManifestWorkbook(manifest,"Dispatch_Report_02_12_2026_20_03.csv", {includeItems:true},renderTestBarcode);
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(result.buffer);
+    expect(workbook.worksheets).toHaveLength(4);
+    expect(workbook.worksheets.reduce((sum,sheet) => sum + sheet.getImages().length,0)).toBe(6);
+    const sheet = workbook.worksheets[0];
+    expect(sheet.getCell("A1").value).toBe("Dispatch Report — Vehicle A");
+    expect(sheet.getCell("D4").value).toBe("Customer (first stop)");
+    expect(sheet.getCell("E4").value).toBe("Order priority");
+    expect(sheet.getCell("F4").value).toBe("First stop time");
+    expect(sheet.getCell("E5").value).toBe(1);
+    expect(sheet.getCell("F5").value).toBe("09:00");
+    expect(sheet.getCell("G4").value).toBeNull();
+    expect(sheet.getCell("A5").border.bottom.style).toBe("medium");
   });
 });
