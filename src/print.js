@@ -56,3 +56,42 @@ export function renderRunSheets(container, manifest, fileName, preferences) {
   }
   container.replaceChildren(fragment);
 }
+
+
+// Measure after images decode, using the same typography and width as printing.
+// Leave 10mm spare inside the printable height for rounding/printer differences.
+export function fitRunSheetsToPage(container) {
+  container.classList.add("is-measuring");
+  const measure = document.createElement("div");
+  measure.className = "print-page-measure";
+  container.append(measure);
+  try {
+    const targetHeight = measure.getBoundingClientRect().height;
+    if (!targetHeight) throw new Error("The print layout could not be measured. Refresh the page and try again.");
+    for (const table of container.querySelectorAll(".run-sheet table")) {
+      const applyScale = (scale) => {
+        table.style.zoom = String(scale);
+        table.style.width = `${100 / scale}%`;
+        return table.getBoundingClientRect().height;
+      };
+      if (applyScale(1) > targetHeight) {
+        // Find the largest readable scale that fits, allowing for text reflow.
+        let lower = 0;
+        let upper = 1;
+        for (let attempt = 0; attempt < 12; attempt += 1) {
+          const candidate = (lower + upper) / 2;
+          if (applyScale(candidate) <= targetHeight) lower = candidate;
+          else upper = candidate;
+        }
+        if (!lower) throw new Error("This run sheet is too large to fit. Try the Excel download instead.");
+        applyScale(lower * 0.995);
+      }
+      if (table.getBoundingClientRect().height > targetHeight + 1) {
+        throw new Error("This run sheet could not be fitted to one page. Try the Excel download instead.");
+      }
+    }
+  } finally {
+    measure.remove();
+    container.classList.remove("is-measuring");
+  }
+}

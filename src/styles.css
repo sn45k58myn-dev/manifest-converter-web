@@ -782,22 +782,27 @@ a:focus-visible {
 #convert-button .button-icon { display: none; }
 #print-sheets { display: none; }
 summary:focus-visible { outline: 3px solid #65b7da; outline-offset: 3px; }
+/* Shared screen measurement and print geometry: fit each vehicle independently. */
+#print-sheets { color: #000; background: #fff; width: 277mm; font: 10pt Arial, sans-serif; }
+#print-sheets.is-measuring { display: block; position: fixed; left: -100000px; top: 0; visibility: hidden; pointer-events: none; }
+#print-sheets .print-page-measure { width: 277mm; height: 180mm; position: absolute; visibility: hidden; pointer-events: none; }
+#print-sheets .run-sheet { margin: 0; padding: 0; break-inside: avoid; }
+#print-sheets .run-sheet table { width: 100%; margin: 0; border-collapse: collapse; table-layout: fixed; }
+#print-sheets .run-sheet thead { display: table-header-group; }
+#print-sheets .run-sheet tr { break-inside: avoid; }
+#print-sheets .run-sheet th, #print-sheets .run-sheet td { padding: 1mm 1.5mm; line-height: 1.15; text-align: left; vertical-align: middle; overflow-wrap: anywhere; white-space: pre-line; }
+#print-sheets .run-sheet tbody tr + tr { border-top: 1.5pt solid #7f7f7f; }
+#print-sheets .run-sheet thead tr:last-child { border-block: 1pt solid black; }
+#print-sheets .run-sheet h1 { font: bold 14pt Arial, sans-serif; margin: 0 0 1mm; }
+#print-sheets .run-sheet p { font: normal 9pt Arial, sans-serif; margin: 0 0 1.5mm; }
+#print-sheets .run-sheet th:first-child:not([colspan]) { width: 25%; }
+#print-sheets .run-sheet td img { display: block; width: 100%; max-width: 65mm; height: 8mm; object-fit: contain; }
 @page { size: A4 landscape; margin: 10mm; }
 @media print {
-  body { background: white; color: black; }
+  html, body { margin: 0; padding: 0; background: white; color: black; }
   body > :not(#print-sheets) { display: none !important; }
-  #print-sheets { display: block; font: 10pt Arial, sans-serif; }
-  .run-sheet + .run-sheet { break-before: page; }
-  .run-sheet table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-  .run-sheet thead { display: table-header-group; }
-  .run-sheet tr { break-inside: avoid; }
-  .run-sheet th, .run-sheet td { padding: 1mm 1.5mm; line-height: 1.15; text-align: left; vertical-align: middle; overflow-wrap: anywhere; white-space: pre-line; }
-  .run-sheet tbody tr + tr { border-top: 1.5pt solid #7f7f7f; }
-  .run-sheet thead tr:last-child { border-block: 1pt solid black; }
-  .run-sheet h1 { font-size: 14pt; margin: 0 0 1mm; }
-  .run-sheet p { font-size: 9pt; font-weight: normal; margin: 0 0 1.5mm; }
-  .run-sheet th:first-child:not([colspan]) { width: 25%; }
-  .run-sheet td img { display: block; width: 100%; max-width: 65mm; height: 8mm; object-fit: contain; }
+  #print-sheets { display: block; }
+  #print-sheets .run-sheet + .run-sheet { break-before: page; }
 }
 
 .run-date-field { display: grid; gap: 0.6rem; margin-bottom: 1.5rem; }
@@ -891,4 +896,3 @@ summary:focus-visible { outline: 3px solid #65b7da; outline-offset: 3px; }
 
 [hidden] { display: none !important; }
 #dispatch-info { color: var(--muted); font-size: 0.875rem; line-height: 1.6; }
-

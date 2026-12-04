@@ -134,6 +134,7 @@ describe("workbook generation", () => {
     expect(vehicleA.pageSetup.orientation).toBe("landscape");
     expect(vehicleA.pageSetup.paperSize).toBe(9);
     expect(vehicleA.pageSetup.fitToWidth).toBe(1);
+    expect(vehicleA.pageSetup.fitToHeight).toBe(1);
     expect(vehicleA.views[0].showGridLines).toBe(false);
     expect(vehicleA.views[0].state).toBe("frozen");
     expect(vehicleA.views[0].xSplit).toBe(1);

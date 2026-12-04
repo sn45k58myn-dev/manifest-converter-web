@@ -88,3 +88,8 @@ CSV selection is the only input method. No backend or external report retrieval 
 Use the **Dispatch Report CSV** to include every vehicle in that report. The converter recognises its five column headers (including reordered columns), retains each report entry separately, groups by vehicle and sorts by numeric Order Priority. Entries with the same cleaned barcode/order ID are not merged in dispatch reports. Vehicle names still use the established Retail-to-Hertz display replacement.
 
 Dispatch print and Excel outputs contain Order barcode, Notes, Order ID, Customer (first stop), Order priority and First stop time. The customer field is the source first-stop name, not the delivery recipient. No weights, item quantities or inventory details are inferred. Bulky sorting and inventory settings are hidden for dispatch reports; order-ID-based notes still apply. Run-date validation, per-vehicle page breaks and mandatory delivery borders remain enabled. The original 12-column Load Manifest is also supported with its existing detailed columns.
+
+
+## One-page vehicle printing
+
+The Print action measures each rendered vehicle table after all barcode images decode, then finds the largest scale that fits within 180mm of printable A4 landscape height. Typography and width are shared between measurement and printing; every row is retained and no content is clipped. Larger runs can produce smaller text and barcodes. Printer settings can still override page size, orientation or scale. Excel worksheets now set fitToWidth=1 and fitToHeight=1 as well.

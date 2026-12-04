@@ -1,5 +1,5 @@
 import { checkRunDate, tomorrowKey } from "./run-date.js";
-import { renderRunSheets } from "./print.js";
+import { renderRunSheets, fitRunSheetsToPage } from "./print.js";
 import "./styles.css";
 import {
   DEFAULT_PREFERENCES,
@@ -147,6 +147,7 @@ async function printSelectedFile() {
     renderRunSheets(elements.printSheets, parsedManifest, selectedFile.name, preferences);
     await Promise.all([...elements.printSheets.querySelectorAll("img")].map((img) => img.decode()));
     await nextPaint();
+    fitRunSheetsToPage(elements.printSheets);
     window.print();
     setStatus("success", "Run sheets ready", "If you cancelled printing, click Print all run sheets to try again.");
   } catch (error) {

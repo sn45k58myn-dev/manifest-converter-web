@@ -157,7 +157,7 @@ export async function buildManifestWorkbook(
         paperSize: 9,
         fitToPage: true,
         fitToWidth: 1,
-        fitToHeight: 0
+        fitToHeight: 1
       }
     });
 
